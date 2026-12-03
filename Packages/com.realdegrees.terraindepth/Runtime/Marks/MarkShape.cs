@@ -29,8 +29,13 @@ namespace TerrainDepth.Marks
     Look[] looks = Array.Empty<Look>();
     [SerializeField, Tooltip("Width and length of the texture in metres, at scale 1.")]
     Vector2 size = new(0.13f, 0.3f);
+    [SerializeField, Min(0f), Tooltip("How deep the darkest of the shade presses the ground in at full strength, in " +
+                                      "metres, on a terrain that shows depth (lighter than mid grey pushes it up as far " +
+                                      "in proportion). 0 leaves the mark a decal only.")]
+    float depth = 0.03f;
 
     public IReadOnlyList<Look> Looks => looks;
     public Vector2 Size => size;
+    public float Depth => depth;
   }
 }

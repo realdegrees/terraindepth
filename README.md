@@ -28,7 +28,7 @@ A rut can show another ground than the one it crosses: dirt in a track over gras
 Add to `Packages/manifest.json`:
 
 ```json
-"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.2.0"
+"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.3.0"
 ```
 
 ## Setup
@@ -54,8 +54,8 @@ A mark needs a surface: the decal material it is drawn with, how deep it reads a
 
 ## Marks
 
-A **Mark Shape** (Create ▸ Terrain Depth ▸ Mark Shape) holds one or more looks and the size of its texture in metres.
-A look is:
+A **Mark Shape** (Create ▸ Terrain Depth ▸ Mark Shape) holds one or more looks, the size of its texture in metres and
+how deep it presses (3 cm by default; 0 leaves it a decal only). A look is:
 
 - **shade**, linear (sRGB off): mid grey leaves the ground as it is, darker shades it, lighter lifts it; alpha is where
   it applies. Draw cracks and a crumbly floor darker, pushed-up clumps a shade lighter.
@@ -67,7 +67,8 @@ Lay marks through a `MarkService` on any object:
 
 ```csharp
 var marks = gameObject.AddComponent<MarkService>();
-marks.Initialize(() => Time.time, () => 0);   // the clock marks age on, and a version that clears them all when it changes
+// the clock marks age on, a version that clears them all when it changes, and where dents are drawn around
+marks.Initialize(() => Time.time, () => 0, () => camera.transform.position);
 
 // a step: where, which way it points, mirrored for a left foot, on what, how much of the ground there it is
 var surface = surfaceMap.Resolve(hit.collider, hit.point, out float share);
@@ -80,6 +81,14 @@ marks.Smear(from, to, hit.normal, surface, share, smearShape);
 The service keeps a fixed ring of 2048 decals and reuses the oldest; marks fade over the second half of their life.
 A mark can be flagged when it is laid and found again through `Flagged` (to stir up sand where a step landed under
 water, say).
+
+**Dents.** A stamped mark whose shape has a depth also presses into a terrain that shows depth: its shade sinks the
+ground the way a track print's does (darker than mid grey sinks it, the darkest point to the shape's depth, lighter
+pushes it up) and fades with the decal. The service draws every live mark's dent on the GPU into a square map centred
+on the focus point, redrawn a few times a second and whenever the focus moves a cell, and publishes it beside the track
+map. Its size is **Dent Resolution** × **Dent Texel** (2048 × 2 cm by default: about 20 m every way, 16 MB); beyond it,
+marks are decals only. Streaks laid with `Smear` stay decals. **Dents** turns it off, and a service initialised without
+a focus draws none.
 
 ## Tracks
 
@@ -111,7 +120,8 @@ reaches costs 130 × 130 × 8 bytes.
 
 ## Terrain shader
 
-The track map gives real depth only to a terrain shader that traces it: ruts, prints and cracks sink into the ground
+The track map and the marks' dents give real depth only to a terrain shader that traces them: ruts, prints, cracks and
+stamped marks sink into the ground
 with walls you can see into and their own shadow, through the shader's parallax. Marks are drawn "pressed" as well: the
 ground multiplies its colour by the remainder of the decal's coverage plus twice its colour, so mid grey leaves it as
 it is, and the shader reads the decal at the point the parallax moved the ground to, so a print lies on the floor of
@@ -163,17 +173,22 @@ surface and darken it.
 
 ```hlsl
 #include "Packages/com.realdegrees.terraindepth/Shaders/Tracks.hlsl"
+#include "Packages/com.realdegrees.terraindepth/Shaders/Marks.hlsl"
 
 float sink = TerrainTrackDepth(positionWS.xz);   // metres the ground sinks here (negative where pushed up)
 half darker = TerrainTrackShade(positionWS.xz);  // 0 to 1
 float2 slope = TerrainTrackSlope(positionWS.xz); // add to a tangent-space normal's xy (terrain tangents run along x and z)
 float room = TerrainTrackHeadroom(positionWS.xz);// the deepest sink nearby: extend your march by this much
+
+float markRoom = TerrainMarkHeadroom(positionWS.xz);                        // the deepest dent nearby, 0 away from marks
+float dent = markRoom > 0.0 ? TerrainMarkDepth(positionWS.xz) : 0.0;        // metres the marks sink the ground here
 ```
 
 Read decals the pressed way with `Shaders/PressedDecal.hlsl` (`TerrainDepthApplyPressedDecal`).
 
 **Shader Graph:** add a Custom Function node (Type File, Source `Shaders/ShaderGraph/TerrainTracksNode.hlsl`, Name
-`TerrainTracks`) taking the world position and giving Sink, Shade, Slope and Headroom.
+`TerrainTracks`) taking the world position and giving Sink, Shade, Slope and Headroom, the marks' dents included in Sink
+and Headroom.
 
 ## Generating marks
 

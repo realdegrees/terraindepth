@@ -11,6 +11,7 @@
 // then it is read through that library's taps and weights, and breaks up its tiling.
 
 #include "Packages/com.realdegrees.terraindepth/Shaders/Tracks.hlsl"
+#include "Packages/com.realdegrees.terraindepth/Shaders/Marks.hlsl"
 
 #define TERRAIN_DEPTH_LIVE_WEIGHT 0.004h
 
@@ -111,11 +112,12 @@ half TerrainDepthPassHeight(TerrainDepthTaps t0, TerrainDepthTaps t1, TerrainDep
     return dot(splat, half4(h0, h1, h2, h3) * depths) / max(dot(splat, 1.0h), 1e-4h);
 }
 
-// A height in the march's range: the layers' height over the pass depth, lowered by the tracks (in metres) at that
-// point. The range is the pass depth plus the deepest track below it, so ground away from any track sits at the same
-// depth below the top as without tracks and shifts exactly as before.
-// range: x = the pass depth, y = the headroom the tracks add below it, both in metres and fixed for the pixel's march.
-float TerrainDepthWithTracks(float layerHeight, float2 xz, float2 range)
+// A height in the march's range: the layers' height over the pass depth, lowered by the tracks and the marks (in metres)
+// at that point. The range is the pass depth plus the deepest track and mark below it, so ground away from any sits at
+// the same depth below the top as without them and shifts exactly as before.
+// range: x = the pass depth, y = the headroom the tracks add below it, z = the headroom the marks add, all in metres and
+// fixed for the pixel's march. Marks are read only where they add headroom.
+float TerrainDepthWithTracks(float layerHeight, float2 xz, float3 range)
 {
     float4 track = TerrainTrackSample(xz);
     float ground = layerHeight * range.x;
@@ -123,12 +125,14 @@ float TerrainDepthWithTracks(float layerHeight, float2 xz, float2 range)
     if (layer >= 0)
         ground = lerp(ground, TerrainTrackLayerHeight(xz, layer, _ParallaxDepth), track.b);
     float surface = ground - track.r;
-    return saturate((surface + range.y) / (range.x + range.y));
+    if (range.z > 0.0)
+        surface -= TerrainMarkDepth(xz);
+    return saturate((surface + range.y + range.z) / (range.x + range.y + range.z));
 }
 
 // The pass's height with every layer's taps shifted by one control-UV offset, at the world point that offset reaches.
 half TerrainDepthHeightAt(TerrainDepthTaps t0, TerrainDepthTaps t1, TerrainDepthTaps t2, TerrainDepthTaps t3, half4 splat, float2 shift, float2 xz,
-    float2 uvPerMetre, float2 range)
+    float2 uvPerMetre, float3 range)
 {
     TerrainDepthShiftTaps(t0, shift * _Splat0_ST.xy);
     TerrainDepthShiftTaps(t1, shift * _Splat1_ST.xy);
@@ -248,11 +252,11 @@ void TerrainDepthTerrainSurface(TerrainDepthTerrainInput IN, bool withColor, ino
             float2 uvPerMetre = TerrainDepthControlUVPerMetre(IN.uvControl, xz);
             // Depth eases out toward edge-on views, where any parallax shows its slices.
             float3 v = GetWorldSpaceNormalizeViewDir(IN.positionWS);
-            float2 range = float2(_ParallaxDepth * TerrainDepthPassDepthScale(), TerrainTrackHeadroom(xz));
-            float depth = (range.x + range.y) * fade * saturate(v.y * 2.5);
+            float3 range = float3(_ParallaxDepth * TerrainDepthPassDepthScale(), TerrainTrackHeadroom(xz), TerrainMarkHeadroom(xz));
+            float depth = (range.x + range.y + range.z) * fade * saturate(v.y * 2.5);
             float2 fullShift = -v.xz / max(v.y, 0.2) * depth * uvPerMetre;
 
-            float stepGrowth = (range.x + range.y) / max(range.x, 1e-4);
+            float stepGrowth = (range.x + range.y + range.z) / max(range.x, 1e-4);
             int steps = clamp((int)(lerp(_ParallaxSteps * 2.0, _ParallaxSteps * 0.5, saturate(v.y)) * stepGrowth), 4, 64);
             float stepSize = 1.0 / steps;
             float rayHeight = 1.0;

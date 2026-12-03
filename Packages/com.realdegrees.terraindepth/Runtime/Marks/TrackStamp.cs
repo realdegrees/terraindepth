@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-namespace TerrainDepth.Tracks
+namespace TerrainDepth.Marks
 {
   /// <summary>
   /// A drawn shape read once into memory, at most <see cref="MaxSide"/> texels on a side (the track map is far coarser
@@ -67,6 +67,9 @@ namespace TerrainDepth.Tracks
         Object.DestroyImmediate(copy);
       }
     }
+
+    /// <summary>How far the stamp's darkest point presses, before <see cref="Pressed"/> scales it to 1.</summary>
+    public float DeepestPress => _deepestPress;
 
     /// <summary>The stamp for a texture, or null when there is none. Main thread only.</summary>
     public static TrackStamp? For(Texture? texture)
