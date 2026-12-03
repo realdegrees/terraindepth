@@ -5,12 +5,11 @@ wheel ruts drawn along splines with cracked lips, foot trails and a ground of th
 shader's parallax. Everything is a decal or a map the terrain reads, so nothing is baked into textures or the heightmap,
 and a track can be edited live.
 
-![A dirt road with wheel ruts through a meadow](docs/images/road.png)
+![Shaping ruts: the spline moved in the scene, then rut depth, width, the distance between the ruts, the lip and the wobble](docs/images/ruts.gif)
 
-| | |
-|---|---|
-| ![Ruts up close, with boot prints between them](docs/images/ruts.png) | ![Boot trails walking both ways, seen from above](docs/images/trails.png) |
-| Ruts sink into the ground with soft walls and shadow; boot prints between them. | Trails walk along and back, each a different age: crisp and deep, or faint and washed out. |
+![Foot trails along a track: trails each way, stride and age](docs/images/trails.gif)
+
+![Footprints up close: foot size, print depth, toes out and how far prints stray](docs/images/footprints.gif)
 
 ![A track over grass whose ruts show the dirt](docs/images/meadow.png)
 
