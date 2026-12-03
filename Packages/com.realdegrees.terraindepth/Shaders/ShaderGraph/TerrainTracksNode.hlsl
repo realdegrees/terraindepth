@@ -12,8 +12,8 @@ void TerrainTracks_float(float3 PositionWS, out float Sink, out float Shade, out
 {
     float markHeadroom = TerrainMarkHeadroom(PositionWS.xz);
     Sink = TerrainTrackDepth(PositionWS.xz) + (markHeadroom > 0.0 ? TerrainMarkDepth(PositionWS.xz) : 0.0);
-    Shade = TerrainTrackShade(PositionWS.xz);
-    Slope = TerrainTrackSlope(PositionWS.xz);
+    Shade = 1.0 - (1.0 - TerrainTrackShade(PositionWS.xz)) * (1.0 - TerrainMarkShade(PositionWS.xz));
+    Slope = TerrainTrackSlope(PositionWS.xz) + TerrainMarkSlope(PositionWS.xz);
     Headroom = TerrainTrackHeadroom(PositionWS.xz) + markHeadroom;
 }
 

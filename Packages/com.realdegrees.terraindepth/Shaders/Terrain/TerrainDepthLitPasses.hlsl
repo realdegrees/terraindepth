@@ -464,9 +464,9 @@ void SplatmapFragment(
     half3 albedo = mixedDiffuse.rgb;
     TERRAIN_DEPTH_GROUND_COLOR(albedo, IN.positionWS)
 #ifdef TERRAIN_DEPTH_TERRAIN_SURFACE
-    // A rut surface shows over whatever the ground shows, grass colour included, and tracks darken the result.
+    // A rut surface shows over whatever the ground shows, grass colour included, and tracks and ruts darken the result.
     albedo = lerp(albedo, depthTrackSurface.rgb, depthTrackSurface.a);
-    albedo *= 1.0h - TerrainTrackShade(depthTrackXZ);
+    albedo *= (1.0h - TerrainTrackShade(depthTrackXZ)) * (1.0h - TerrainMarkShade(depthTrackXZ));
 #endif
 
     half4 defaultMetallic = half4(_Metallic0, _Metallic1, _Metallic2, _Metallic3);

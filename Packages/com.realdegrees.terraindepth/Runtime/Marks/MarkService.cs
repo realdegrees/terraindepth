@@ -17,7 +17,8 @@ namespace TerrainDepth.Marks
   /// <see cref="Flagged"/>.
   /// A mark whose shape has a depth also presses into the ground: the service draws every live mark's dent into a square
   /// top-down map around a focus point (the camera) and publishes it to the terrain (the package's Shaders/Marks.hlsl),
-  /// where the parallax sinks the ground by it. Beyond the map a mark stays a decal only.
+  /// where the parallax sinks the ground by it. Beyond the map a mark stays a decal only. Ruts rolled at runtime
+  /// (<see cref="Roll"/>) are drawn into the same map: they have depth, a lip and a darker floor, and no decal.
   /// </summary>
   [DisallowMultipleComponent]
   public sealed class MarkService : MonoBehaviour
@@ -31,6 +32,10 @@ namespace TerrainDepth.Marks
     // Texels of the dent map per cell of its headroom grid; the map moves in whole cells.
     const int CellTexels = 64;
     const int BatchSize = 1023;
+    const int RutCapacity = 4096;
+    // A rut is laid in pieces at least this long; a wheel that moves further than RutBreak between calls starts a new one.
+    const float RutStep = 0.15f;
+    const float RutBreak = 2f;
 
     static readonly int DentsId = Shader.PropertyToID("_TerrainMarkDepth");
     static readonly int HeadroomId = Shader.PropertyToID("_TerrainMarkHeadroom");
@@ -38,6 +43,10 @@ namespace TerrainDepth.Marks
     static readonly int ParamsId = Shader.PropertyToID("_TerrainMarkParams");
     static readonly int ShadeId = Shader.PropertyToID("_MarkShade");
     static readonly int NormId = Shader.PropertyToID("_MarkNorm");
+    static readonly int RutSegmentId = Shader.PropertyToID("_RutSegment");
+    static readonly int RutShapeId = Shader.PropertyToID("_RutShape");
+    static readonly int RutProfileId = Shader.PropertyToID("_RutProfile");
+    static readonly int RutProfileParamsId = Shader.PropertyToID("_RutProfileParams");
 
     [Tooltip("Marks whose shape has a depth press into terrains that show depth, near the focus point.")]
     [SerializeField] bool dents = true;
@@ -72,7 +81,31 @@ namespace TerrainDepth.Marks
       public float norm;
     }
 
+    struct RutPiece
+    {
+      public Vector3 a, b;
+      public float v0, v1;
+      public RutShape shape;
+      public IMarkSurface surface;
+      public float share;
+      public float born;
+      public float life;
+      public bool live;
+    }
+
+    struct Wheel
+    {
+      public Vector3 last;
+      public float along;
+    }
+
     readonly Mark[] _marks = new Mark[Capacity];
+    readonly RutPiece[] _ruts = new RutPiece[RutCapacity];
+    int _nextRut;
+    int _rutsUsed;
+    readonly Dictionary<int, Wheel> _wheels = new();
+    readonly Dictionary<RutShape, List<int>> _byRut = new();
+    readonly Vector4[] _rutBatch = new Vector4[BatchSize];
     int _next;
     int _created;
     Func<float> _now = () => 0f;
@@ -132,6 +165,46 @@ namespace TerrainDepth.Marks
         new Vector2(width ?? smear.Size.x, length * 2f), life, false);
     }
 
+    /// <summary>Roll the wheel named <paramref name="key"/> (or drag anything) along the ground, laying
+    /// <paramref name="shape"/>'s rut behind it. Call it as the wheel moves, every frame or less, with the point under it:
+    /// the rut is laid in pieces from one point to the next once the wheel has moved far enough, and a wheel that jumps
+    /// more than 2 m starts a new rut. The rut lies on <paramref name="surface"/>, which makes up
+    /// <paramref name="share"/> of the ground there, reads as deep as the surface takes marks and lasts
+    /// <paramref name="life"/> seconds (the surface's own when null). A rut has depth on a terrain that shows it, near
+    /// the focus, and no decal.</summary>
+    public void Roll(int key, Vector3 point, IMarkSurface? surface, float share, RutShape shape, float? life = null)
+    {
+      if (!_enabled || !dents) return;
+      if (!_wheels.TryGetValue(key, out var wheel))
+      {
+        _wheels[key] = new Wheel { last = point };
+        return;
+      }
+      float step = new Vector2(point.x - wheel.last.x, point.z - wheel.last.z).magnitude;
+      if (step > RutBreak)
+      {
+        _wheels[key] = new Wheel { last = point };
+        return;
+      }
+      if (step < RutStep) return;
+      _wheels[key] = new Wheel { last = point, along = wheel.along + step };
+      if (surface == null) return;
+      float lasts = life ?? surface.MarkLife;
+      if (MarkLook.Fade(surface, share, 0f, lasts) <= 0.01f) return;
+      ref RutPiece piece = ref _ruts[_nextRut];
+      _nextRut = (_nextRut + 1) % RutCapacity;
+      _rutsUsed = Mathf.Min(_rutsUsed + 1, RutCapacity);
+      piece = new RutPiece
+      {
+        a = wheel.last, b = point, v0 = wheel.along, v1 = wheel.along + step, shape = shape, surface = surface,
+        share = share, born = _now(), life = lasts, live = true,
+      };
+      _dentsDirty = true;
+    }
+
+    /// <summary>The wheel named <paramref name="key"/> has left the ground: its next roll starts a new rut.</summary>
+    public void Lift(int key) => _wheels.Remove(key);
+
     void Lay(Vector3 point, Vector3 normal, Vector3 forward, bool mirrored, IMarkSurface? surface, float share,
       MarkShape? shape, float scale, Vector2? size, float? life, bool flagged)
     {
@@ -177,6 +250,8 @@ namespace TerrainDepth.Marks
         _marks[i].live = false;
         if (_marks[i].projector != null) _marks[i].projector.gameObject.SetActive(false);
       }
+      for (int i = 0; i < _rutsUsed; i++) _ruts[i].live = false;
+      _wheels.Clear();
       _dentsDirty = true;
     }
 
@@ -207,6 +282,14 @@ namespace TerrainDepth.Marks
 
     // How far a mark is from the stretch of the ring about to be reused: 1 or more is clear of it, 0 is next.
     float Spare(int index) => ((index - _next + Capacity) % Capacity) / (Capacity * Recycling);
+
+    float RutSpare(int index) => ((index - _nextRut + RutCapacity) % RutCapacity) / (RutCapacity * Recycling);
+
+    float RutFade(int index, float now)
+    {
+      ref RutPiece piece = ref _ruts[index];
+      return MarkLook.Fade(piece.surface, piece.share, now - piece.born, piece.life) * Mathf.Clamp01(RutSpare(index));
+    }
 
     void OnEnable() => SceneManager.activeSceneChanged += OnSceneChanged;
 
@@ -257,6 +340,12 @@ namespace TerrainDepth.Marks
         mark.projector.fadeFactor = fade;
         _dentsDirty |= mark.dent > 0f;
       }
+      for (int i = 0; i < _rutsUsed; i++)
+      {
+        if (!_ruts[i].live) continue;
+        _dentsDirty = true;
+        if (RutFade(i, now) <= 0f) _ruts[i].live = false;
+      }
       DrawDents();
     }
 
@@ -293,6 +382,25 @@ namespace TerrainDepth.Marks
         for (int x = Mathf.Max(x0, 0); x <= Mathf.Min(x1, cells - 1); x++)
           _headroomData[z * cells + x] = Mathf.Max(_headroomData[z * cells + x], mark.dent);
         if (!_byShade.TryGetValue(mark.shade!, out var group)) _byShade[mark.shade!] = group = new List<int>();
+        group.Add(i);
+        any = true;
+      }
+      foreach (var list in _byRut.Values) list.Clear();
+      for (int i = 0; i < _rutsUsed; i++)
+      {
+        ref RutPiece piece = ref _ruts[i];
+        if (!piece.live) continue;
+        float full = Mathf.Max(piece.shape.Depth * piece.surface.MarkStrength * piece.share, 1e-4f);
+        float reach = piece.shape.Width * (0.5f + piece.shape.LipWidth) + piece.shape.Width * 0.5f;
+        int x0 = Mathf.FloorToInt((Mathf.Min(piece.a.x, piece.b.x) - reach - origin.x) / cell) - 1;
+        int x1 = Mathf.FloorToInt((Mathf.Max(piece.a.x, piece.b.x) + reach - origin.x) / cell) + 1;
+        int z0 = Mathf.FloorToInt((Mathf.Min(piece.a.z, piece.b.z) - reach - origin.y) / cell) - 1;
+        int z1 = Mathf.FloorToInt((Mathf.Max(piece.a.z, piece.b.z) + reach - origin.y) / cell) + 1;
+        if (x1 < 0 || z1 < 0 || x0 >= cells || z0 >= cells) continue;
+        for (int z = Mathf.Max(z0, 0); z <= Mathf.Min(z1, cells - 1); z++)
+        for (int x = Mathf.Max(x0, 0); x <= Mathf.Min(x1, cells - 1); x++)
+          _headroomData[z * cells + x] = Mathf.Max(_headroomData[z * cells + x], full);
+        if (!_byRut.TryGetValue(piece.shape, out var group)) _byRut[piece.shape] = group = new List<int>();
         group.Add(i);
         any = true;
       }
@@ -335,10 +443,47 @@ namespace TerrainDepth.Marks
           _commands.DrawMeshInstanced(_quad, 0, _dentMaterial, 0, _batch, count, _block);
         }
       }
+      float time = _now();
+      foreach (var pair in _byRut)
+      {
+        var group = pair.Value;
+        if (group.Count == 0) continue;
+        RutShape shape = pair.Key;
+        float lipReach = 1f + 2f * shape.LipWidth;
+        for (int start = 0; start < group.Count; start += BatchSize)
+        {
+          int count = Mathf.Min(BatchSize, group.Count - start);
+          for (int k = 0; k < count; k++)
+          {
+            int index = group[start + k];
+            ref RutPiece piece = ref _ruts[index];
+            Vector3 along = piece.b - piece.a;
+            float length = new Vector2(along.x, along.z).magnitude;
+            Vector3 dir = along / Mathf.Max(length, 1e-4f);
+            var across = new Vector3(-dir.z, 0f, dir.x).normalized;
+            // Each piece runs half a width past both ends, so pieces overlap round a bend and the deepest wins.
+            float extend = shape.Width * 0.5f;
+            var m = new Matrix4x4();
+            m.SetColumn(0, across * (shape.Width * lipReach));
+            m.SetColumn(1, dir * (length + 2f * extend));
+            m.SetColumn(2, Vector3.up);
+            Vector3 mid = (piece.a + piece.b) * 0.5f;
+            m.SetColumn(3, new Vector4(mid.x, mid.y, mid.z, 1f));
+            _batch[k] = m;
+            _rutBatch[k] = new Vector4(piece.v0 - extend, piece.v1 + extend, RutFade(index, time), 0f);
+          }
+          _block!.Clear();
+          _block.SetVector(RutShapeId, new Vector4(shape.Depth, shape.Lip, shape.LipWidth, shape.Darken));
+          _block.SetTexture(RutProfileId, shape.Profile != null ? shape.Profile : Texture2D.whiteTexture);
+          _block.SetVector(RutProfileParamsId, new Vector4(shape.Profile != null ? 1f : 0f, 1f / shape.ProfileLength, 0f, 0f));
+          _block.SetVectorArray(RutSegmentId, _rutBatch);
+          _commands.DrawMeshInstanced(_quad, 0, _dentMaterial, 1, _batch, count, _block);
+        }
+      }
       UnityEngine.Graphics.ExecuteCommandBuffer(_commands);
       Shader.SetGlobalTexture(DentsId, _dentMap);
       Shader.SetGlobalTexture(HeadroomId, _headroom);
-      Shader.SetGlobalVector(ParamsId, new Vector4(cells, 0f, 0f, 1f));
+      Shader.SetGlobalVector(ParamsId, new Vector4(cells, texel, 0f, 1f));
     }
 
     void EnsureDentResources(int resolution, int cells)
@@ -346,7 +491,7 @@ namespace TerrainDepth.Marks
       if (_dentMap == null || _dentMap.width != resolution)
       {
         if (_dentMap != null) { _dentMap.Release(); Destroy(_dentMap); }
-        _dentMap = new RenderTexture(resolution, resolution, GraphicsFormat.R16G16_SFloat, GraphicsFormat.None)
+        _dentMap = new RenderTexture(resolution, resolution, GraphicsFormat.B10G11R11_UFloatPack32, GraphicsFormat.None)
         {
           name = "TerrainMarkDents",
           wrapMode = TextureWrapMode.Clamp,

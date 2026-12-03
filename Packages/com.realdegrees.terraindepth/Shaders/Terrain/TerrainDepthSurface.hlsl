@@ -402,7 +402,7 @@ void TerrainDepthTerrainSurface(TerrainDepthTerrainInput IN, bool withColor, ino
             trackSurface = half4(layerAlbedo, (half)track.b);
         }
     }
-    float2 trackSlope = TerrainTrackSlope(trackXZ);
+    float2 trackSlope = TerrainTrackSlope(trackXZ) + TerrainMarkSlope(trackXZ);
     mixedNormal = normalize(half3(mixedNormal.xy + (half2)trackSlope, mixedNormal.z));
 }
 

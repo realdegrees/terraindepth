@@ -28,7 +28,7 @@ A rut can show another ground than the one it crosses: dirt in a track over gras
 Add to `Packages/manifest.json`:
 
 ```json
-"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.3.0"
+"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.4.0"
 ```
 
 ## Setup
@@ -89,6 +89,22 @@ on the focus point, redrawn a few times a second and whenever the focus moves a 
 map. Its size is **Dent Resolution** × **Dent Texel** (2048 × 2 cm by default: about 20 m every way, 16 MB); beyond it,
 marks are decals only. Streaks laid with `Smear` stay decals. **Dents** turns it off, and a service initialised without
 a focus draws none.
+
+**Ruts at runtime.** A wheel, a sled or anything dragged leaves a rut through `Roll`, called as it moves with the point
+under it:
+
+```csharp
+// one key per wheel; the rut is laid in pieces behind it once it has moved far enough
+marks.Roll(wheelId, hit.point, surface, share, rutShape);
+marks.Lift(wheelId);   // the wheel left the ground: its next roll starts a new rut
+```
+
+A **Rut Shape** (Create ▸ Terrain Depth ▸ Rut Shape) sets the rut's width and depth, the lip pushed up beside it and how
+far it reaches, how much darker its floor is, and its cross-section: rounded, or drawn like a track's profile (across
+is across the rut, up runs along it and repeats; white untouched, black the full depth; import it with sRGB off). Ruts
+are drawn into the dent map, so they have depth, darken the ground and bend its normals near the focus, fade like
+marks over the surface's mark life (the service keeps the newest 4096 pieces), and draw no decal. A wheel that jumps
+more than 2 m between calls starts a new rut. Authored tracks that stay for good are Track Paths.
 
 ## Tracks
 
