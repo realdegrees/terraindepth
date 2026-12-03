@@ -90,6 +90,8 @@ map. Its size is **Dent Resolution** × **Dent Texel** (2048 × 2 cm by default:
 marks are decals only. Streaks laid with `Smear` stay decals. **Dents** turns it off, and a service initialised without
 a focus draws none.
 
+![A cart's ruts and a walker's boot prints laid at runtime, then settling back to flat ground over their life](docs/images/expiring.gif)
+
 **Ruts at runtime.** A wheel, a sled or anything dragged leaves a rut through `Roll`, called as it moves with the point
 under it:
 
@@ -104,7 +106,8 @@ far it reaches, how much darker its floor is, and its cross-section: rounded, or
 is across the rut, up runs along it and repeats; white untouched, black the full depth; import it with sRGB off). Ruts
 are drawn into the dent map, so they have depth, darken the ground and bend its normals near the focus, fade like
 marks over the surface's mark life (the service keeps the newest 4096 pieces), and draw no decal. A wheel that jumps
-more than 2 m between calls starts a new rut. Authored tracks that stay for good are Track Paths.
+more than 2 m between calls starts a new rut. As a mark or rut ages its outline stays put and only its depth settles,
+along with its colour, its lip and its darker floor, until the ground is flat again. Authored tracks that stay for good are Track Paths.
 
 ## Tracks
 
