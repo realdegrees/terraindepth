@@ -1,0 +1,20 @@
+{
+    "name": "TerrainDepth.Editor",
+    "rootNamespace": "TerrainDepth.Editor",
+    "references": [
+        "TerrainDepth.Terrain",
+        "TerrainDepth.Tracks",
+        "TerrainDepth.Marks"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

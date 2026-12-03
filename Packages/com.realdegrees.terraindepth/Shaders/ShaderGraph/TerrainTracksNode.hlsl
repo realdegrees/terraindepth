@@ -1,0 +1,28 @@
+#ifndef TERRAIN_TRACKS_NODE_INCLUDED
+#define TERRAIN_TRACKS_NODE_INCLUDED
+
+// For a Shader Graph Custom Function node (Type: File, Name: TerrainTracks): the track map at a world position. Offset
+// the ground's height by Sink before any height-based effect, darken the colour by Shade, add Slope to the
+// tangent-space normal's xy (terrain tangents run along world x and z), and extend a parallax march by Headroom.
+#include "Packages/com.realdegrees.terraindepth/Shaders/Tracks.hlsl"
+
+void TerrainTracks_float(float3 PositionWS, out float Sink, out float Shade, out float2 Slope, out float Headroom)
+{
+    Sink = TerrainTrackDepth(PositionWS.xz);
+    Shade = TerrainTrackShade(PositionWS.xz);
+    Slope = TerrainTrackSlope(PositionWS.xz);
+    Headroom = TerrainTrackHeadroom(PositionWS.xz);
+}
+
+void TerrainTracks_half(float3 PositionWS, out half Sink, out half Shade, out half2 Slope, out half Headroom)
+{
+    float sink, shade, headroom;
+    float2 slope;
+    TerrainTracks_float(PositionWS, sink, shade, slope, headroom);
+    Sink = (half)sink;
+    Shade = (half)shade;
+    Slope = (half2)slope;
+    Headroom = (half)headroom;
+}
+
+#endif

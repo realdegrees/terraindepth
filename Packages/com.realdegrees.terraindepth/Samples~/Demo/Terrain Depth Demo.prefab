@@ -1,0 +1,601 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2357326709465336163
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2819202262113554518}
+  - component: {fileID: 5810135316803426287}
+  - component: {fileID: 6831799502937495004}
+  m_Layer: 0
+  m_Name: Track over the meadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2819202262113554518
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2357326709465336163}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2307313660595124687}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5810135316803426287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2357326709465336163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: 30
+        y: 0
+        z: 4
+      TangentIn:
+        x: -0
+        y: -0
+        z: -0.6082763
+      TangentOut:
+        x: 0
+        y: 0
+        z: 0.6082763
+      Rotation:
+        value:
+          x: 0
+          y: 0.08248053
+          z: 0
+          w: 0.9965927
+    - Position:
+        x: 31
+        y: 0
+        z: 10
+      TangentIn:
+        x: -0
+        y: -0
+        z: -1.9753705
+      TangentOut:
+        x: 0
+        y: 0
+        z: 2.074442
+      Rotation:
+        value:
+          x: 0
+          y: -0.07455549
+          z: -0
+          w: 0.9972168
+    - Position:
+        x: 28
+        y: 0
+        z: 16
+      TangentIn:
+        x: -0
+        y: -0
+        z: -0.6708204
+      TangentOut:
+        x: 0
+        y: 0
+        z: 0.6708204
+      Rotation:
+        value:
+          x: 0
+          y: -0.22975296
+          z: -0
+          w: 0.9732491
+    m_MetaData:
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!114 &6831799502937495004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2357326709465336163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d0ce8a57384a894194021b8ad4399d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TerrainDepth.Tracks::TerrainDepth.Tracks.TrackPath
+  Gauge: 1
+  RutWidth: 0.15
+  RutDepth: 0.04
+  Profile: {fileID: 0}
+  ProfileLength: 1
+  LipHeight: 0.01
+  LipWidth: 0.05
+  Wobble: 0.03
+  WobbleScale: 0.6
+  CenterDepth: 0.02
+  EdgeNoise: 0.015
+  EdgeNoiseScale: 0.2
+  DepthNoise: 0.326
+  DepthNoiseScale: 1.51
+  Roughness: 0.01
+  RoughnessScale: 0.5
+  CrackMarks: {fileID: 0}
+  CrackAmount: 0.7
+  CrackScale: 1.3
+  CrackSpacing: 2
+  CrackOffset: 0
+  CrackDepth: 0.02
+  Prints: []
+  TrailsAlong: 2
+  TrailsBack: 2
+  TrailOffset: {x: -0.35, y: 0.35}
+  FootSize: {x: 0.9, y: 1}
+  Stride: {x: 0.65, y: 0.8}
+  StepWidth: {x: 0.16, y: 0.24}
+  PrintDepth: {x: 0.02, y: 0.04}
+  Age: {x: 0, y: 0.7}
+  StepChance: 0.9
+  StepJitter: 0.03
+  ToeOut: 8
+  RutShade: 0.415
+  CenterShade: 0.15
+  RutSurface: {fileID: 8574412962073106934, guid: 5e503089e30808e4f995314db09ec81f, type: 2}
+  RutSurfaceAmount: 1
+  EndFade: 2
+  Seed: 1
+--- !u!1 &3362139481722266212
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2916980022673888000}
+  - component: {fileID: 6872736466678618349}
+  - component: {fileID: 4775323400200579919}
+  - component: {fileID: 3837797368459360746}
+  m_Layer: 0
+  m_Name: Terrain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &2916980022673888000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3362139481722266212}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6673244721899897740}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!218 &6872736466678618349
+Terrain:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3362139481722266212}
+  m_Enabled: 1
+  serializedVersion: 6
+  m_TerrainData: {fileID: 15600000, guid: 325e5abb6a49d1044b914de4a6f3040a, type: 2}
+  m_TreeDistance: 5000
+  m_TreeBillboardDistance: 50
+  m_TreeCrossFadeLength: 5
+  m_TreeMaximumFullLODCount: 50
+  m_DetailObjectDistance: 80
+  m_DetailObjectDensity: 1
+  m_HeightmapPixelError: 5
+  m_SplatMapDistance: 1000
+  m_HeightmapMinimumLODSimplification: 0
+  m_HeightmapMaximumLOD: 0
+  m_ShadowCastingMode: 2
+  m_DrawHeightmap: 1
+  m_DrawInstanced: 0
+  m_DrawTreesAndFoliage: 1
+  m_StaticShadowCaster: 0
+  m_IgnoreQualitySettings: 0
+  m_ReflectionProbeUsage: 1
+  m_MaterialTemplate: {fileID: 2100000, guid: 83d0c9cfa640ab14ca1a31a9a0fd1e9c, type: 2}
+  m_BakeLightProbesForTrees: 1
+  m_PreserveTreePrototypeLayers: 0
+  m_DeringLightProbesForTrees: 1
+  m_ReceiveGI: 1
+  m_ScaleInLightmap: 0.64
+  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
+  m_GroupingID: 0
+  m_RenderingLayerMask: 33
+  m_AllowAutoConnect: 1
+  m_EnableHeightmapRayTracing: 1
+  m_EnableTreesAndDetailsRayTracing: 0
+  m_TreeMotionVectorModeOverride: 3
+--- !u!154 &4775323400200579919
+TerrainCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3362139481722266212}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_TerrainData: {fileID: 15600000, guid: 325e5abb6a49d1044b914de4a6f3040a, type: 2}
+  m_EnableTreeColliders: 1
+--- !u!114 &3837797368459360746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3362139481722266212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 955fef0ac0a98934998f816359eed831, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TerrainDepth.Terrain::TerrainDepth.TerrainDepth
+  previous: {fileID: 0}
+--- !u!1 &6689484706940427113
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6673244721899897740}
+  m_Layer: 0
+  m_Name: Terrain Depth Demo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6673244721899897740
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6689484706940427113}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2916980022673888000}
+  - {fileID: 2307313660595124687}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6703901608590320465
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5102081282022240015}
+  - component: {fileID: 5427207849630354008}
+  - component: {fileID: 7515341517848851419}
+  m_Layer: 0
+  m_Name: Road
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5102081282022240015
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6703901608590320465}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2307313660595124687}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5427207849630354008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6703901608590320465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: 3
+        y: 0
+        z: 6
+      TangentIn:
+        x: -0
+        y: -0
+        z: -1.0816654
+      TangentOut:
+        x: 0
+        y: 0
+        z: 1.0816654
+      Rotation:
+        value:
+          x: 0
+          y: 0.47185796
+          z: 0
+          w: 0.88167465
+    - Position:
+        x: 12
+        y: 0
+        z: 12
+      TangentIn:
+        x: -0
+        y: -0
+        z: -3.7131712
+      TangentOut:
+        x: 0
+        y: 0
+        z: 4.0402617
+      Rotation:
+        value:
+          x: 0
+          y: 0.40262583
+          z: 0
+          w: 0.9153647
+    - Position:
+        x: 20
+        y: 0
+        z: 22
+      TangentIn:
+        x: -0
+        y: -0
+        z: -4.0278964
+      TangentOut:
+        x: 0
+        y: 0
+        z: 3.7635255
+      Rotation:
+        value:
+          x: 0
+          y: 0.4308842
+          z: 0
+          w: 0.9024071
+    - Position:
+        x: 30
+        y: 0
+        z: 27
+      TangentIn:
+        x: -0
+        y: -0
+        z: -3.610624
+      TangentOut:
+        x: 0
+        y: 0
+        z: 3.5206628
+      Rotation:
+        value:
+          x: 0
+          y: 0.44080442
+          z: 0
+          w: 0.8976032
+    - Position:
+        x: 37
+        y: 0
+        z: 35
+      TangentIn:
+        x: -0
+        y: -0
+        z: -1.0630146
+      TangentOut:
+        x: 0
+        y: 0
+        z: 1.0630146
+      Rotation:
+        value:
+          x: 0
+          y: 0.35172665
+          z: 0
+          w: 0.9361027
+    m_MetaData:
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!114 &7515341517848851419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6703901608590320465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d0ce8a57384a894194021b8ad4399d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TerrainDepth.Tracks::TerrainDepth.Tracks.TrackPath
+  Gauge: 1
+  RutWidth: 0.15
+  RutDepth: 0.06
+  Profile: {fileID: 2800000, guid: 724727be86760804c96b94e2d8ab771c, type: 3}
+  ProfileLength: 3
+  LipHeight: 0.01
+  LipWidth: 0.05
+  Wobble: 0.03
+  WobbleScale: 0.6
+  CenterDepth: 0.02
+  EdgeNoise: 0.015
+  EdgeNoiseScale: 0.2
+  DepthNoise: 0.326
+  DepthNoiseScale: 1.51
+  Roughness: 0.01
+  RoughnessScale: 0.5
+  CrackMarks: {fileID: 11400000, guid: d6b225626f4918645a92cb2a811ef2bd, type: 2}
+  CrackAmount: 0.7
+  CrackScale: 1.3
+  CrackSpacing: 2
+  CrackOffset: 0
+  CrackDepth: 0.02
+  Prints:
+  - {fileID: 11400000, guid: bc24198e40299ef4eb5070d1415247c2, type: 2}
+  TrailsAlong: 3
+  TrailsBack: 3
+  TrailOffset: {x: -0.35, y: 0.35}
+  FootSize: {x: 0.9, y: 1}
+  Stride: {x: 0.65, y: 0.8}
+  StepWidth: {x: 0.16, y: 0.24}
+  PrintDepth: {x: 0.02, y: 0.04}
+  Age: {x: 0, y: 0.7}
+  StepChance: 0.9
+  StepJitter: 0.03
+  ToeOut: 8
+  RutShade: 0.415
+  CenterShade: 0.15
+  RutSurface: {fileID: 0}
+  RutSurfaceAmount: 1
+  EndFade: 2
+  Seed: 1
+--- !u!1 &7675696287045704087
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2307313660595124687}
+  - component: {fileID: 8324366408188788898}
+  m_Layer: 0
+  m_Name: Tracks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2307313660595124687
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7675696287045704087}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5102081282022240015}
+  - {fileID: 2819202262113554518}
+  m_Father: {fileID: 6673244721899897740}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8324366408188788898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7675696287045704087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 322d38efd0d2e684e81ce236f0b78501, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TerrainDepth.Tracks::TerrainDepth.Tracks.TrackMask
+  texelSize: 0.02
+  surfaceMap: {fileID: 11400000, guid: ba84a56f32c34ed438517797ab2e7947, type: 2}

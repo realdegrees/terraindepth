@@ -1,0 +1,36 @@
+{
+    "name": "com.realdegrees.terraindepth",
+    "version": "0.1.0",
+    "displayName": "Terrain Depth",
+    "description": "Marks and tracks pressed into URP terrain: footprints, burrows, drags and wheel ruts as decals that work on any terrain, with real parallax depth where the terrain shader takes part.",
+    "unity": "6000.3",
+    "dependencies": {
+        "com.unity.render-pipelines.universal": "17.3.0",
+        "com.unity.splines": "2.8.4"
+    },
+    "keywords": [
+        "urp",
+        "terrain",
+        "decals",
+        "footprints",
+        "tracks",
+        "parallax"
+    ],
+    "author": {
+        "name": "realdegrees",
+        "url": "https://github.com/realdegrees"
+    },
+    "license": "MIT",
+    "documentationUrl": "https://github.com/realdegrees/terraindepth#readme",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/realdegrees/terraindepth.git"
+    },
+    "samples": [
+        {
+            "displayName": "Demo",
+            "description": "A 40 m terrain on the bundled shader with a dirt road through a meadow: wheel ruts pressed by a wheel with a mark on its rim, cracked lips and boot trails both ways, and a track over the meadow whose ruts show the dirt layer. Needs the Ground Marks rendering layer and the Decal renderer feature. All of it generated.",
+            "path": "Samples~/Demo"
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be076d9c45fd8fc4395c72b306c610cb, type: 3}
+  m_Name: Demo Surfaces
+  m_EditorClassIdentifier: TerrainDepth.Marks::TerrainDepth.Marks.MarkSurfaceMap
+  layers:
+  - layer: {fileID: 8574412962073106934, guid: d81bc983ba838fc418f64e9ebc573221, type: 2}
+    surface: {fileID: 11400000, guid: dce9ed8918f9d0540ab3471c09437ce1, type: 2}
+  - layer: {fileID: 8574412962073106934, guid: 5e503089e30808e4f995314db09ec81f, type: 2}
+    surface: {fileID: 11400000, guid: 8341a0825f87f5e4cb3b1365a71ea516, type: 2}
+  fallback: {fileID: 0}
