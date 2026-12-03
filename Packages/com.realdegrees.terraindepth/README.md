@@ -41,7 +41,7 @@ It has four parts, each usable on its own:
 Add to `Packages/manifest.json`:
 
 ```json
-"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.1.0"
+"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.1.1"
 ```
 
 ## Surfaces: what a mark lands on

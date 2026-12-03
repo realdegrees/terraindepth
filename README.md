@@ -32,7 +32,7 @@ ground textures to go with it (fewer leaves, more pebbles, parts of your own), s
 Add to `Packages/manifest.json` (needs Unity 6000.3 and URP 17.3 or later):
 
 ```json
-"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.1.0"
+"com.realdegrees.terraindepth": "https://github.com/realdegrees/terraindepth.git?path=Packages/com.realdegrees.terraindepth#v0.1.1"
 ```
 
 Then import the **Demo** sample from the Package Manager and drop *Terrain Depth Demo* into a scene.

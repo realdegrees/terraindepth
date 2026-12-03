@@ -147,7 +147,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TerrainDepth.Tracks::TerrainDepth.Tracks.TrackPath
   Gauge: 1
   RutWidth: 0.15
-  RutDepth: 0.04
+  RutDepth: 0.02
   Profile: {fileID: 0}
   ProfileLength: 1
   LipHeight: 0.01
@@ -512,9 +512,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: TerrainDepth.Tracks::TerrainDepth.Tracks.TrackPath
   Gauge: 1
   RutWidth: 0.15
-  RutDepth: 0.06
-  Profile: {fileID: 2800000, guid: 724727be86760804c96b94e2d8ab771c, type: 3}
-  ProfileLength: 3
+  RutDepth: 0.02
+  Profile: {fileID: 0}
+  ProfileLength: 1
   LipHeight: 0.01
   LipWidth: 0.05
   Wobble: 0.03
@@ -534,8 +534,8 @@ MonoBehaviour:
   CrackDepth: 0.02
   Prints:
   - {fileID: 11400000, guid: bc24198e40299ef4eb5070d1415247c2, type: 2}
-  TrailsAlong: 3
-  TrailsBack: 3
+  TrailsAlong: 2
+  TrailsBack: 2
   TrailOffset: {x: -0.35, y: 0.35}
   FootSize: {x: 0.9, y: 1}
   Stride: {x: 0.65, y: 0.8}
