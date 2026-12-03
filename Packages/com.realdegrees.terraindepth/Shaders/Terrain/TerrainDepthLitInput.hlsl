@@ -6,6 +6,10 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl"
 
+#ifndef TERRAIN_DEPTH_MATERIAL_PROPERTIES
+    #define TERRAIN_DEPTH_MATERIAL_PROPERTIES
+#endif
+
 CBUFFER_START(UnityPerMaterial)
     float4 _MainTex_ST;
     half4 _BaseColor;
@@ -18,10 +22,11 @@ CBUFFER_START(UnityPerMaterial)
     UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(_Splat2);
     UNITY_TEXTURE_STREAMING_DEBUG_VARS_FOR_TEX(_Splat3);
 
-    // Tile breakup, macro variation and parallax (Assets/Environment/Shaders/TerrainDepthTerrainSurface.hlsl).
-    float _TileBreakScale, _TileBreakSharpness, _TileBreakHeightContrast;
-    float _MacroScale, _MacroStrength, _MacroNoiseSize;
-    half4 _MacroTintLow, _MacroTintHigh;
+    // A shader that extends this one declares its own material properties here, so they share the buffer the SRP
+    // batcher reads: define TERRAIN_DEPTH_MATERIAL_PROPERTIES as a list of declarations before including this file.
+    TERRAIN_DEPTH_MATERIAL_PROPERTIES
+
+    // Parallax (TerrainDepthSurface.hlsl).
     float _ParallaxDepth, _ParallaxSteps, _ParallaxFadeStart, _ParallaxFadeEnd;
     half _SelfShadowStrength, _CavityStrength;
 CBUFFER_END

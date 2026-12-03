@@ -8,8 +8,8 @@ namespace TerrainDepth.Editor
   [CustomEditor(typeof(TerrainDepth))]
   sealed class TerrainDepthEditor : UnityEditor.Editor
   {
-    // The parallax and tile breakup the bundled shader starts with.
-    static readonly string[] Keywords = { "_TILEBREAK_HEX", "_TERRAIN_PARALLAX" };
+    // The parallax the bundled shader starts with.
+    static readonly string[] Keywords = { "_TERRAIN_PARALLAX" };
 
     public override void OnInspectorGUI()
     {
@@ -36,7 +36,7 @@ namespace TerrainDepth.Editor
     }
 
     // A material on the bundled shader beside the scene, with every property and keyword the old material shares with
-    // it, plus parallax and tile breakup.
+    // it, plus parallax.
     static void UseBundled(TerrainDepth depth, Material? old)
     {
       var shader = Shader.Find(TerrainDepth.ShaderName);

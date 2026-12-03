@@ -1,105 +1,54 @@
 #ifndef TERRAIN_DEPTH_TERRAIN_SURFACE_INCLUDED
 #define TERRAIN_DEPTH_TERRAIN_SURFACE_INCLUDED
 
-// The terrain surface with its tiling broken up, a second scale over it and the layers' height drawn as depth. Included
-// by TerrainLitPasses.hlsl after its own mixers, and only where one of the keywords below is on; everything else takes
-// URP's own path untouched.
+// The terrain surface with the layers' height drawn as depth. Included by TerrainLitPasses.hlsl after its own mixers, and
+// only where _TERRAIN_PARALLAX is on or a tile breakup library is active; everything else takes URP's own path untouched.
 //
-//   _TILEBREAK_HEX       three overlapping hex cells per pixel, each with its own offset and rotation, blended by
-//                        weights sharpened with the layer's height (Mikkelsen, Practical Real-Time Hex-Tiling).
-//   _TILEBREAK_VARIANTS  a low-frequency noise picks between eight shifted and turned copies of the tile and blends the
-//                        two nearest (Quilez, Texture Repetition, technique 3).
-//   _TERRAIN_MACRO       the same layer at a larger, non-integer scale, mixed in by world noise, with a tint ramp.
 //   _TERRAIN_PARALLAX    a height march along the view ray, self-shadow toward the main light and cavity darkening.
 //
-// Every map of a layer (albedo, normal, mask) and the march read the same per-pixel taps, so they stay in register.
+// Every map of a layer (albedo, normal, mask) and the march read the same per-pixel taps, so they stay in register. A layer
+// is read through one plain tap, unless the shader included the Tilebreak library (Tilebreak.hlsl) before the input file:
+// then it is read through that library's taps and weights, and breaks up its tiling.
 
-#if defined(_TILEBREAK_HEX)
-    #define TERRAIN_DEPTH_TAPS 3
-#elif defined(_TILEBREAK_VARIANTS)
-    #define TERRAIN_DEPTH_TAPS 2
-#else
-    #define TERRAIN_DEPTH_TAPS 1
-#endif
-
-#include "Packages/com.realdegrees.terraindepth/Shaders/Terrain/HexTiling.hlsl"
 #include "Packages/com.realdegrees.terraindepth/Shaders/Tracks.hlsl"
-
-// Smooth value noise for the macro variation's blend.
-float TerrainDepthGroundHash(float2 p)
-{
-    p = frac(p * float2(233.34, 851.73));
-    p += dot(p, p + 23.45);
-    return frac(p.x * p.y);
-}
-
-float TerrainDepthGroundNoise(float2 p)
-{
-    float2 i = floor(p);
-    float2 f = frac(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return lerp(lerp(TerrainDepthGroundHash(i), TerrainDepthGroundHash(i + float2(1, 0)), f.x),
-                lerp(TerrainDepthGroundHash(i + float2(0, 1)), TerrainDepthGroundHash(i + float2(1, 1)), f.x), f.y);
-}
 
 #define TERRAIN_DEPTH_LIVE_WEIGHT 0.004h
 
-struct TerrainDepthTaps
+float2 TerrainDepthRotate(float2 v, float2 cs)
 {
-    float2 uv[3];
-    float2 cs[3];   // the tap's rotation as (cos, sin)
-    float w[3];     // blend weight
-    float2 dx[3];
-    float2 dy[3];
-};
+    return float2(cs.x * v.x - cs.y * v.y, cs.y * v.x + cs.x * v.y);
+}
 
-// rotation: 0 keeps the tile upright, 1 turns it freely. breakup: 0 leaves the tile exactly as authored (all taps on it).
-TerrainDepthTaps TerrainDepthMakeTaps(float2 st, float rotation, float breakup)
-{
-    TerrainDepthTaps t = (TerrainDepthTaps)0;
-    float2 dx = ddx(st);
-    float2 dy = ddy(st);
-
-#if defined(_TILEBREAK_HEX)
-    float2 uv[3];
-    float2 cs[3];
-    float3 w;
-    TerrainDepthHexCells(st, _TileBreakScale, rotation, breakup, uv, cs, w);
-    [unroll]
-    for (int k = 0; k < 3; k++)
-    {
-        t.uv[k] = uv[k];
-        t.cs[k] = cs[k];
-        t.w[k] = w[k];
-        t.dx[k] = TerrainDepthRotate(dx, cs[k]);
-        t.dy[k] = TerrainDepthRotate(dy, cs[k]);
-    }
-#elif defined(_TILEBREAK_VARIANTS)
-    float index = TerrainDepthGroundNoise(st * _TileBreakScale * 0.35) * 8.0;
-    float i = floor(index);
-    float b = smoothstep(0.25, 0.75, index - i);
-
-    [unroll]
-    for (int k = 0; k < 2; k++)
-    {
-        float variant = i + k;
-        float2 offset = TerrainDepthHash2(float2(variant, variant * 1.7 + 3.1)) * breakup;
-        float angle = floor(frac(variant * 0.618034) * 4.0) * HALF_PI * rotation * breakup;
-        float2 cs = float2(cos(angle), sin(angle));
-        t.uv[k] = TerrainDepthRotate(st, cs) + offset;
-        t.cs[k] = cs;
-        t.w[k] = k == 0 ? 1.0 - b : b;
-        t.dx[k] = TerrainDepthRotate(dx, cs);
-        t.dy[k] = TerrainDepthRotate(dy, cs);
-    }
+#if defined(TILEBREAK_INCLUDED)
+    #define TERRAIN_DEPTH_TAPS TILEBREAK_TAPS
+    typedef TilebreakTaps TerrainDepthTaps;
 #else
+    #define TERRAIN_DEPTH_TAPS 1
+    struct TerrainDepthTaps
+    {
+        float2 uv[1];
+        float2 cs[1];   // the tap's rotation as (cos, sin)
+        float w[1];     // blend weight
+        float2 dx[1];
+        float2 dy[1];
+    };
+#endif
+
+// A layer's taps. rotation and breakup go to the tile breakup library, if the shader has one: 0 keeps the tile upright
+// and as authored.
+TerrainDepthTaps TerrainDepthLayerTaps(float2 st, float rotation, float breakup)
+{
+#if defined(TILEBREAK_INCLUDED)
+    return TILEBREAK_MAKE_TAPS(st, rotation, breakup);
+#else
+    TerrainDepthTaps t = (TerrainDepthTaps)0;
     t.uv[0] = st;
     t.cs[0] = float2(1, 0);
     t.w[0] = 1.0;
-    t.dx[0] = dx;
-    t.dy[0] = dy;
-#endif
+    t.dx[0] = ddx(st);
+    t.dy[0] = ddy(st);
     return t;
+#endif
 }
 
 void TerrainDepthShiftTaps(inout TerrainDepthTaps t, float2 shift)
@@ -113,22 +62,15 @@ void TerrainDepthShiftTaps(inout TerrainDepthTaps t, float2 shift)
 #define TERRAIN_DEPTH_MASK_TAP(tex, t, k) SAMPLE_TEXTURE2D_GRAD(tex, sampler_Mask0, t.uv[k], t.dx[k], t.dy[k])
 #define TERRAIN_DEPTH_NORMAL_TAP(tex, t, k) SAMPLE_TEXTURE2D_GRAD(tex, sampler_Normal0, t.uv[k], t.dx[k], t.dy[k])
 
-// A pixel's final tap weights, by height blending: each tap scores its height (scaled by the height contrast) plus its
-// cell weight, and only taps within a thin band of the best score contribute. A stone shows where its own cell is about
-// the leading one and the switch to the dirt beside it is sharp, so it neither fades through the dirt nor turns up from
-// a cell that barely reaches the pixel. A higher sharpness makes the band thinner. The march, the masks and the colour
-// all use these weights, so the height that is traced is the surface that is drawn.
+// A pixel's final tap weights. The march, the masks and the colour all use these weights, so the height that is traced
+// is the surface that is drawn.
 float3 TerrainDepthTapWeights(TerrainDepthTaps t, float3 heights)
 {
-    if (TERRAIN_DEPTH_TAPS == 1) return float3(1.0, 0.0, 0.0);
-    float3 w = float3(t.w[0], t.w[1], TERRAIN_DEPTH_TAPS > 2 ? t.w[2] : 0.0);
-    w /= max(w.x + w.y + w.z, 1e-5);
-    float3 score = heights * _TileBreakHeightContrast + w;
-    if (TERRAIN_DEPTH_TAPS < 3) score.z = -1e4;
-    float best = max(max(score.x, score.y), score.z);
-    float band = 0.4 / max(_TileBreakSharpness, 0.5);
-    float3 share = max(score - best + band, 0.0);
-    return share / max(share.x + share.y + share.z, 1e-5);
+#if defined(TILEBREAK_INCLUDED)
+    return TILEBREAK_TAP_WEIGHTS(t, heights);
+#else
+    return float3(1.0, 0.0, 0.0);
+#endif
 }
 
 // One layer's height (mask blue, remapped) under its taps' final weights, for the march.
@@ -245,17 +187,17 @@ half TerrainDepthHeightAt(TerrainDepthTaps t0, TerrainDepthTaps t1, TerrainDepth
 
 float2 TerrainDepthMacroUV(float2 st)
 {
-    return TerrainDepthRotate(st * _MacroScale, float2(0.8, 0.6)) + 0.37;
+#if defined(TILEBREAK_INCLUDED)
+    return TILEBREAK_MACRO_UV(st);
+#else
+    return st;
+#endif
 }
 
 void TerrainDepthApplyMacro(inout half4 albedo, half4 macro, float2 xz)
 {
-#if defined(_TERRAIN_MACRO)
-    float n = TerrainDepthGroundNoise(xz / max(_MacroNoiseSize, 0.1)) * 0.65 + TerrainDepthGroundNoise(xz / max(_MacroNoiseSize, 0.1) * 2.3 + 11.7) * 0.35;
-    half mixAmount = smoothstep(0.3, 0.7, n) * _MacroStrength;
-    albedo.rgb = lerp(albedo.rgb, macro.rgb, mixAmount);
-    float tintNoise = TerrainDepthGroundNoise(xz / max(_MacroNoiseSize * 1.7, 0.1) + 5.3);
-    albedo.rgb *= lerp(_MacroTintLow.rgb, _MacroTintHigh.rgb, smoothstep(0.2, 0.8, tintNoise));
+#if defined(TILEBREAK_INCLUDED)
+    TILEBREAK_APPLY_MACRO(albedo, macro, xz);
 #endif
 }
 
@@ -284,12 +226,12 @@ void TerrainDepthTerrainSurface(TerrainDepthTerrainInput IN, bool withColor, ino
     out half4 trackSurface)
 {
     float2 xz = IN.positionWS.xz;
-    // A layer's breakup and cell rotation ride in its Smoothness and Metallic: the engine hands those to every splat
+    // A layer's tile breakup and cell rotation ride in its Smoothness and Metallic: the engine hands those to every splat
     // pass per layer, and a layer with a mask map takes its smoothness and metallic from the mask instead.
-    TerrainDepthTaps t0 = TerrainDepthMakeTaps(IN.uvSplat01.xy, _Metallic0, _Smoothness0);
-    TerrainDepthTaps t1 = TerrainDepthMakeTaps(IN.uvSplat01.zw, _Metallic1, _Smoothness1);
-    TerrainDepthTaps t2 = TerrainDepthMakeTaps(IN.uvSplat23.xy, _Metallic2, _Smoothness2);
-    TerrainDepthTaps t3 = TerrainDepthMakeTaps(IN.uvSplat23.zw, _Metallic3, _Smoothness3);
+    TerrainDepthTaps t0 = TerrainDepthLayerTaps(IN.uvSplat01.xy, _Metallic0, _Smoothness0);
+    TerrainDepthTaps t1 = TerrainDepthLayerTaps(IN.uvSplat01.zw, _Metallic1, _Smoothness1);
+    TerrainDepthTaps t2 = TerrainDepthLayerTaps(IN.uvSplat23.xy, _Metallic2, _Smoothness2);
+    TerrainDepthTaps t3 = TerrainDepthLayerTaps(IN.uvSplat23.zw, _Metallic3, _Smoothness3);
     mixedDiffuse = 0.0h;
     defaultSmoothness = 0.0h;
     selfShadow = 1.0h;

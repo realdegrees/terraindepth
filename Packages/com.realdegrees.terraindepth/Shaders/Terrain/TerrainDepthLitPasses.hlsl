@@ -389,8 +389,8 @@ void ComputeMasks(out half4 masks[4], half4 hasMask, Varyings IN)
     masks[3] += _MaskMapRemapOffset3.rgba;
 }
 
-// Tile breakup, macro variation and parallax replace the mixers below where any of their keywords is on.
-#if !defined(TERRAIN_SPLAT_BASEPASS) && (defined(_TILEBREAK_HEX) || defined(_TILEBREAK_VARIANTS) || defined(_TERRAIN_MACRO) || defined(_TERRAIN_PARALLAX))
+// Parallax, or the tile breakup of a library the shader included (TILEBREAK_ACTIVE), replaces the mixers below.
+#if !defined(TERRAIN_SPLAT_BASEPASS) && (defined(_TERRAIN_PARALLAX) || defined(TILEBREAK_ACTIVE))
     #define TERRAIN_DEPTH_TERRAIN_SURFACE
     #include "Packages/com.realdegrees.terraindepth/Shaders/Terrain/TerrainDepthSurface.hlsl"
 #endif

@@ -2,15 +2,7 @@ Shader "Hidden/Terrain Depth/Terrain Lit (Add Pass)"
 {
     Properties
     {
-        // Tile breakup, macro variation and parallax (TerrainDepthTerrainSurface.hlsl); set from script, off by default.
-        [HideInInspector] _TileBreakScale("Tile Break Cells Per Tile", Float) = 1.0
-        [HideInInspector] _TileBreakSharpness("Tile Break Sharpness", Float) = 7.0
-        [HideInInspector] _TileBreakHeightContrast("Tile Break Height Contrast", Range(0, 1)) = 0.8
-        [HideInInspector] _MacroScale("Macro Scale", Float) = 0.29
-        [HideInInspector] _MacroStrength("Macro Strength", Range(0, 1)) = 0.25
-        [HideInInspector] _MacroNoiseSize("Macro Noise Size (m)", Float) = 9.0
-        [HideInInspector] _MacroTintLow("Macro Tint Low", Color) = (0.9, 0.9, 0.95, 1)
-        [HideInInspector] _MacroTintHigh("Macro Tint High", Color) = (1.06, 1.03, 0.97, 1)
+        // Parallax (TerrainDepthSurface.hlsl); set from script, off by default.
         [HideInInspector] _ParallaxDepth("Parallax Depth (m)", Float) = 0.06
         [HideInInspector] _ParallaxSteps("Parallax Steps", Float) = 20
         [HideInInspector] _ParallaxFadeStart("Parallax Fade Start (m)", Float) = 20
@@ -108,8 +100,6 @@ Shader "Hidden/Terrain Depth/Terrain Lit (Add Pass)"
             #pragma shader_feature_local_fragment _TERRAIN_BLEND_HEIGHT
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local_fragment _MASKMAP
-            #pragma shader_feature_local_fragment _ _TILEBREAK_VARIANTS _TILEBREAK_HEX
-            #pragma shader_feature_local_fragment _TERRAIN_MACRO
             #pragma shader_feature_local_fragment _TERRAIN_PARALLAX
             // Sample normal in pixel shader when doing instancing
             #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
@@ -181,8 +171,6 @@ Shader "Hidden/Terrain Depth/Terrain Lit (Add Pass)"
             #pragma shader_feature_local _TERRAIN_BLEND_HEIGHT
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _MASKMAP
-            #pragma shader_feature_local_fragment _ _TILEBREAK_VARIANTS _TILEBREAK_HEX
-            #pragma shader_feature_local_fragment _TERRAIN_MACRO
             #pragma shader_feature_local_fragment _TERRAIN_PARALLAX
             // Sample normal in pixel shader when doing instancing
             #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
